@@ -1,9 +1,11 @@
-"""Constants for the viewsonic projector_rs232 integration."""
+"""Constants for the viewsonic_projector integration."""
 
 from .viewsonic_projector_tcp import InputSource
 
 DOMAIN = "viewsonic_projector"
 
+# Source values are fixed by the protocol (see InputSource):
+# HDMI 1 = 0x03, HDMI 2 = 0x07, USB-C = 0x0F.
 PROJECTOR_MODELS: dict[str, dict[InputSource, str]] = {
     "PX701-4K Pro": {
         InputSource.HDMI_1: "HDMI 1",

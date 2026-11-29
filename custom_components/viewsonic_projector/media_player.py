@@ -18,7 +18,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from . import ProjectorConfigEntry
 from .const import DOMAIN, PROJECTOR_MODELS
 from .coordinator import ProjectorUpdateCoordinator
-from .viewsonic_projector_tcp import InputSource, PowerStatus
+from .viewsonic_projector_tcp import VOLUME_MAX, InputSource, PowerStatus
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -29,8 +29,6 @@ _POWER_TO_STATE: dict[PowerStatus, MediaPlayerState] = {
     PowerStatus.COOL_DOWN: MediaPlayerState.ON,
     PowerStatus.OFF: MediaPlayerState.OFF,
 }
-
-VOLUME_MAX = 255
 
 
 async def async_setup_entry(
@@ -51,15 +49,6 @@ class ViewsonicProjectorMediaPlayer(
 
     _attr_has_entity_name = True
     _attr_device_class = MediaPlayerDeviceClass.PROJECTOR
-
-    # _attr_supported_features = (
-    #     MediaPlayerEntityFeature.TURN_ON
-    #     | MediaPlayerEntityFeature.TURN_OFF
-    #     | MediaPlayerEntityFeature.VOLUME_SET
-    #     | MediaPlayerEntityFeature.VOLUME_STEP
-    #     | MediaPlayerEntityFeature.VOLUME_MUTE
-    #     | MediaPlayerEntityFeature.SELECT_SOURCE
-    # )
 
     def __init__(self, config_entry: ProjectorConfigEntry) -> None:
         """Initialize entity to control ViewSonic projector."""
@@ -103,17 +92,17 @@ class ViewsonicProjectorMediaPlayer(
     @property
     @override
     def volume_level(self) -> float | None:
-        """Return the current volume level (0.0-1.0)."""
+        """Return the current volume level (0.0-1.0), if known."""
         volume = self.coordinator.data.volume
-        if not isinstance(volume, int):
+        if volume is None:
             return None
-        return volume / VOLUME_MAX
+        return max(0.0, min(1.0, volume / VOLUME_MAX))
 
     @property
     @override
-    def is_volume_muted(self) -> bool:
-        """Return True if the projector's audio is muted."""
-        return bool(self.coordinator.data.muted)
+    def is_volume_muted(self) -> bool | None:
+        """Return whether the projector's audio is muted, if known."""
+        return self.coordinator.data.muted
 
     @property
     @override
@@ -137,23 +126,37 @@ class ViewsonicProjectorMediaPlayer(
     # Commands
     # ------------------------------------------------------------------ #
 
+    def _accepts_commands(self) -> bool:
+        """Return True only when non-power commands may be sent."""
+        if self.coordinator.data.power is PowerStatus.ON:
+            return True
+        _LOGGER.debug(
+            "Ignoring command: projector is in state %s",
+            self.coordinator.data.power.name,
+        )
+        return False
+
     @override
     async def async_turn_on(self) -> None:
         """Turn on."""
-        if self.state == MediaPlayerState.OFF:
-            await self._projector.power_on()
-            await self.coordinator.async_request_refresh()
+        if self.coordinator.data.power is not PowerStatus.OFF:
+            return
+        await self._projector.power_on()
+        await self.coordinator.async_request_refresh()
 
     @override
     async def async_turn_off(self) -> None:
         """Turn off."""
-        if self.state == MediaPlayerState.ON:
-            await self._projector.power_off()
-            await self.coordinator.async_request_refresh()
+        if self.coordinator.data.power is not PowerStatus.ON:
+            return
+        await self._projector.power_off()
+        await self.coordinator.async_request_refresh()
 
     @override
     async def async_select_source(self, source: str) -> None:
         """Select input source."""
+        if not self._accepts_commands():
+            return
         selected = self._name_to_enum.get(source)
         if selected is None:
             _LOGGER.error(
@@ -169,13 +172,17 @@ class ViewsonicProjectorMediaPlayer(
     @override
     async def async_set_volume_level(self, volume: float) -> None:
         """Set the volume to a value in the range 0.0-1.0."""
-        level = max(0, min(VOLUME_MAX, round(volume * VOLUME_MAX)))
+        if not self._accepts_commands():
+            return
+        level = round(max(0.0, min(1.0, volume)) * VOLUME_MAX)
         await self._projector.volume_set(level)
         await self.coordinator.async_request_refresh()
 
     @override
     async def async_mute_volume(self, mute: bool) -> None:
         """Mute (true) or unmute (false) the audio output."""
+        if not self._accepts_commands():
+            return
         if mute:
             await self._projector.mute_on()
         else:
@@ -185,12 +192,16 @@ class ViewsonicProjectorMediaPlayer(
     @override
     async def async_volume_up(self) -> None:
         """Increase volume by one step."""
+        if not self._accepts_commands():
+            return
         await self._projector.volume_up()
         await self.coordinator.async_request_refresh()
 
     @override
     async def async_volume_down(self) -> None:
         """Decrease volume by one step."""
+        if not self._accepts_commands():
+            return
         await self._projector.volume_down()
         await self.coordinator.async_request_refresh()
 
@@ -199,16 +210,17 @@ class ViewsonicProjectorMediaPlayer(
     def supported_features(self) -> MediaPlayerEntityFeature:
         """Return the features supported at this moment.
 
-        The power-off feature is withheld while the projector is warming
-        up or cooling down, which disables the power button in the UI.
+        While the projector is off only power-on is offered. During warm-up
+        and cool-down the spec forbids non-power commands, so no controls are
+        offered until the projector is fully on.
         """
         power = self.coordinator.data.power
 
-        if power in (PowerStatus.WARM_UP, PowerStatus.COOL_DOWN):
+        if power is PowerStatus.OFF:
             return MediaPlayerEntityFeature.TURN_ON
 
-        if power == PowerStatus.OFF:
-            return MediaPlayerEntityFeature.TURN_ON
+        if power is not PowerStatus.ON:
+            return MediaPlayerEntityFeature(0)
 
         return (
             MediaPlayerEntityFeature.TURN_OFF

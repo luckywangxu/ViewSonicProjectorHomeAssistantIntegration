@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "domain": "viewsonic_projector",
   "name": "ViewSonic Projector",
   "codeowners": [
@@ -10,6 +10,5 @@
   "documentation": "https://github.com/luckywangxu/ViewSonicProjectorHomeAssistantIntegration",
   "integration_type": "device",
   "iot_class": "local_polling",
-  "quality_scale": "bronze",
-  "requirements": ["probatio"]
+  "quality_scale": "bronze"
 }
