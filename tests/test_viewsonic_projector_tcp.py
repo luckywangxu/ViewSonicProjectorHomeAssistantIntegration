@@ -154,6 +154,9 @@ class PacketBuildingTest(unittest.TestCase):
     def test_volume_value_uses_0x13_0x2a(self) -> None:
         self.assertEqual(Command.VOLUME_VALUE, (0x13, 0x2A))
 
+    def test_volume_max_is_20(self) -> None:
+        self.assertEqual(_tcp.VOLUME_MAX, 20)
+
 
 class ConnectionTest(unittest.IsolatedAsyncioTestCase):
     """Behaviour against a fake bridge."""
@@ -196,11 +199,14 @@ class ConnectionTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await self.projector.get_operating_temperature(), 29.7)
 
     async def test_volume_set_clamps_and_uses_correct_command(self) -> None:
-        await self.projector.volume_set(150)
+        await self.projector.volume_set(25)
         packet = self.bridge.received[-1]
         self.assertEqual(packet[0], 0x06)
         self.assertEqual((packet[6], packet[7]), (0x13, 0x2A))
-        self.assertEqual(packet[8], 100)
+        self.assertEqual(packet[8], 20)
+
+        await self.projector.volume_set(-5)
+        self.assertEqual(self.bridge.received[-1][8], 0)
 
     async def test_input_selection_sends_protocol_value(self) -> None:
         await self.projector.set_input(InputSource.USB_C)

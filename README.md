@@ -26,7 +26,7 @@ After installation, go to **Settings → Devices & services → Add integration*
 
 The connection is tested before the entry is created.
 
-The integration creates a projector media player for power, volume, mute, and input selection. Operating temperature and light-source usage time are available as entity attributes.
+The integration creates a projector media player for power, volume, mute, and input selection. Volume is exposed as 0.0-1.0 and mapped to the projector's 0-20 range. Operating temperature and light-source usage time are available as entity attributes.
 
 ## Standby behaviour
 

@@ -90,11 +90,9 @@ READ_RESPONSE_DATA_OFFSET = 7
 READ_RESPONSE_MIN_LEN = 9
 MAX_PACKET_LENGTH = 64
 
-# The protocol document does not state the volume range. ViewSonic projector
-# OSDs show 0-20, while the RS-232 volume value is commonly 0-100. 100 is used
-# here so that a 0-100 unit reaches full volume; if your unit reports a maximum
-# of 20, change this constant to 20. Home Assistant always exposes 0.0-1.0.
-VOLUME_MAX = 100
+# The projector's volume range is 0-20 (confirmed on PX701-4K hardware; the
+# OSD also shows "Audio Volume 0~20"). Home Assistant exposes 0.0-1.0.
+VOLUME_MAX = 20
 
 
 # ====================================================================== #
