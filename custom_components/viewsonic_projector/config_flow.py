@@ -5,7 +5,7 @@ from contextlib import suppress
 import logging
 from typing import Any
 
-import voluptuous as vol
+import probatio
 
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_HOST, CONF_MODEL, CONF_PORT
@@ -19,18 +19,18 @@ _LOGGER = logging.getLogger(__name__)
 TCP_TIMEOUT = 5.0
 
 
-STEP_USER_DATA_SCHEMA = vol.Schema(
+STEP_USER_DATA_SCHEMA = probatio.Schema(
     {
-        vol.Required(CONF_HOST): cv.string,
-        vol.Required(CONF_PORT, default=VIEWSONIC_LAN_PORT): vol.All(
+        probatio.Required(CONF_HOST): cv.string,
+        probatio.Required(CONF_PORT, default=VIEWSONIC_LAN_PORT): probatio.All(
             selector.NumberSelector(
                 selector.NumberSelectorConfig(
                     min=1, max=65535, mode=selector.NumberSelectorMode.BOX
                 ),
             ),
-            vol.Coerce(int),
+            probatio.Coerce(int),
         ),
-        vol.Required(CONF_MODEL): selector.SelectSelector(
+        probatio.Required(CONF_MODEL): selector.SelectSelector(
             selector.SelectSelectorConfig(
                 options=PROJECTOR_MODELS_LIST,
                 mode=selector.SelectSelectorMode.DROPDOWN,
