@@ -41,6 +41,15 @@ Only one TCP connection is used. If your RS-232 bridge has a "multi-client"
 setting, keep it in single-client mode; the integration closes the session
 cleanly when it is reloaded or removed.
 
+## Device triggers
+
+The projector device provides **Turned on** and **Turned off** device triggers,
+so automations can react when the projector powers on or off, including when it
+is switched with the remote control. Because the state is polled every 2
+seconds, a trigger can fire up to about 2 seconds after the change. "Turned on"
+fires when the projector starts warming up; "Turned off" fires after cool-down
+has completed and the projector reports `off`.
+
 ## Removal
 
 Remove the integration from **Settings → Devices & services**, then remove it from HACS (or delete `custom_components/viewsonic_projector` if installed manually) and restart Home Assistant.
