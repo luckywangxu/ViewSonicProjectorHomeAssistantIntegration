@@ -697,12 +697,12 @@ class ViewSonicProjectorTCP:
         await self._send_command(Command.VOLUME_DOWN, bytes([Action.ZERO]))
 
     async def volume_set(self, value: int) -> None:
-        """Set the volume to an absolute value (0-100)."""
+        """Set the volume to an absolute value (0-20)."""
         level = max(0, min(VOLUME_MAX, int(value)))
         await self._send_command(Command.VOLUME_VALUE, bytes([level]))
 
     async def volume_status(self) -> int | None:
-        """Return the current volume level (0-100), or ``None`` if unknown."""
+        """Return the current volume level (0-20), or ``None`` if unknown."""
         value = await self._get_property(Command.VOLUME_QUERY)
         if value is None:
             return None

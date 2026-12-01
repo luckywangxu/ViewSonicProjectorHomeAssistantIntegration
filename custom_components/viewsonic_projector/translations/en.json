@@ -16,11 +16,5 @@
     "abort": {
       "already_configured": "This projector is already configured"
     }
-  },
-  "device_automation": {
-    "trigger_type": {
-      "turned_on": "Turned on",
-      "turned_off": "Turned off"
-    }
   }
 }

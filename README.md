@@ -41,14 +41,15 @@ Only one TCP connection is used. If your RS-232 bridge has a "multi-client"
 setting, keep it in single-client mode; the integration closes the session
 cleanly when it is reloaded or removed.
 
-## Device triggers
+## Triggers
 
-The projector device provides **Turned on** and **Turned off** device triggers,
-so automations can react when the projector powers on or off, including when it
-is switched with the remote control. Because the state is polled every 2
-seconds, a trigger can fire up to about 2 seconds after the change. "Turned on"
-fires when the projector starts warming up; "Turned off" fires after cool-down
-has completed and the projector reports `off`.
+This integration does not add custom device triggers. Because the projector is
+exposed as a `media_player` entity, Home Assistant's built-in media player
+device triggers are available: **Turned on**, **Turned off**, **Changed
+states**, and the media states (buffering/idle/paused/playing, which do not
+occur for this projector). The state is polled every 2 seconds, so a trigger
+can fire up to about 2 seconds after the change; "Turned on" fires when warm-up
+starts and "Turned off" after cool-down completes.
 
 ## Removal
 
